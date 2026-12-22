@@ -1,12 +1,16 @@
-# Priced-Quanta: Decoupling Algorithmic Routing from Associative Memory for Sub-4-Bit and 8 GiB Edge Language Model Serving
+# Priced-Quanta: Protecting Attention Routing and Compressing MLP Memory for 8 GiB Language Model Serving
 
 [![Paper Format](https://img.shields.io/badge/Format-TMLR%20Style-0072B2?style=flat-square)](paper/priced_quanta_tmlr_preprint.pdf)
 [![Reproducibility](https://img.shields.io/badge/Raw%20JSON%20Audit-100%25%20Verified-009E73?style=flat-square)](scripts/verify_paper_numbers.py)
 [![License: MIT](https://img.shields.io/badge/License-MIT-gray?style=flat-square)](LICENSE)
 
-Research paper, LaTeX source, vector figures, preregistrations, verified raw experimental JSON logs, and automated forensic verification scripts for **Priced-Quanta / Project LEAN** — separated cleanly from the [Meta Hackathon engineering/demo repository](https://github.com/Mehardeep-Singh-GG/lean-meta-hackathon).
+Research manuscript, LaTeX source, vector figures, raw experimental JSON logs, and automated verification scripts for **Priced-Quanta**, separated cleanly from the [Meta Hackathon engineering/demo repository](https://github.com/Mehardeep-Singh-GG/lean-meta-hackathon).
 
-> **Paper Artifacts (Official TMLR Style — 11.4-page main body $\le 12$p fast-track, 21 pages total):**
+**Authors:**
+- **Mehardeep Singh** — Sri Chaitanya Educational Institutions, India (`mehardeep.sim@gmail.com`)
+- **Gurarpit Singh** — Vivekananda Institute of Professional Studies (VIPS), Guru Gobind Singh Indraprastha University, New Delhi, India (`gurarpit.sml@gmail.com`)
+
+> **Paper Artifacts (Official TMLR Style — 12-page main body, 20 pages total):**
 > - **Anonymous Double-Blind Submission PDF (`\usepackage{tmlr}`):** [`paper/priced_quanta_tmlr_submission.pdf`](paper/priced_quanta_tmlr_submission.pdf)
 > - **Preprint PDF (`[preprint]` mode):** [`paper/priced_quanta_tmlr_preprint.pdf`](paper/priced_quanta_tmlr_preprint.pdf)
 > - **Plain-Text Export:** [`paper/priced_quanta_tmlr_paper.txt`](paper/priced_quanta_tmlr_paper.txt)
@@ -15,20 +19,20 @@ Research paper, LaTeX source, vector figures, preregistrations, verified raw exp
 
 ---
 
-## Abstract Summary
+## Summary of Findings
 
-Uniform post-training quantization assigns identical bit-widths to attention routing projections and feed-forward MLP blocks, despite mechanistic evidence that MLPs primarily store static associative facts while attention executes context routing. We investigate this asymmetry theoretically and empirically across pretrained transformers spanning **70M to 29.78B parameters**:
+Standard post-training quantization assigns the same bit-width to every linear layer in a transformer, even though MLP blocks occupy 75%–88% of non-embedding parameters in modern Grouped-Query Attention (GQA) models and store static factual knowledge while compact attention projections route and copy context. We evaluate pairing aggressive sub-4-bit MLP compression with a compact local BM25 store (`17.8 KiB`) across eight open-weight checkpoints spanning **70M to 29.78B parameters**:
 
-- **Theory, Primitives & Preregistered Ledger (Section 2 & Appendices A–C):** Corrected Wedin $\sin\Theta$ singular-subspace stability bound, Cauchy–Schwarz argmax routing margin condition, first-order linearized MLP associative noise characterization (Theorem 1, Lemma 1), LP-relaxation optimality gap for efficiency-sorted greedy Multiple-Choice Knapsack allocation (Proposition 1), damped Block-Cholesky Hessian compensation + deferred-reduction Split-K Triton algorithms (Appendix B), controlled synthetic scaling (`m3`–`m9`), and a forensically audited ledger of all 18 preregistered blind predictions (`M10`, `M10B`, `M11`: `7/12` valid empirical hits inside 95% PIs, `8/12` counting extrapolated `P_LOCK_3`, plus 2 BPE-invalidated and 4 analytical/synthetic entries; Appendix C).
-- **Cross-Family Survival & Byte-Parity 4b/3b Evaluation (Sections 3.1–3.2):** Transformer-bit half-life asymmetry ratios of `1.20x–5.30x` across valid checkpoints (`Pythia-70M/160M`, `GPT-2`, near-chance `Pythia-410M`; exact `ddof=1` Student-$t$ 95% CIs); unconfounded 4b/3b backbone byte-parity gains on `Pythia-160M` (`+5.5 pp`, `-1.50 nats`) and `SmolLM2-360M` (`+8.0 pp` raw cloze, `+1.0 pp` RAG cloze); and MSE-optimal group clipping recovery on `Qwen2.5-3B-Instruct` (`12.0% -> 94.0%` vs `89.8%` unclipped prefix baseline, exact two-sided permutation `p = 0.0625`, explicitly disclosing the clipping confound and closed-book trade-off).
-- **Physical 8.00 GiB RTX 4060 7B Serving (Section 3.3):** 4-bit/2-bit AWQ-calibrated `GQA-KAC` packs `Qwen2.5-7B-Instruct` (`14.19 GiB` FP16) into `3.84 GiB` weights (`4.34 GiB` allocated VRAM) and lifts retrieval cloze from `12.0%` to `88.0%` using 48 disjoint WikiText-2 calibration sequences (with gentler AWQ exponent `alpha = 0.4` winning in `74/84 = 88.1%` of SwiGLU projections).
-- **30B Anatomy, Block-Cholesky Hessian Compensation, and Split-K Triton Serving (Section 4 & Appendix D):** Full 52-layer spectral profiling of `meta-models/Muse-Glimmer-30B` (`29.78B` params, `55.46 GiB` BF16), a `6.0805 GiB` (`1.7541 bpp`) greedy Lagrangian blueprint, `-47.0%` macro calibration output activation $L_2$ error reduction across 8 real sliced 30B projections (`m15`), and a live 52-layer deferred-reduction Split-K fused Triton daemon running beneath an `8.00 GiB` GPU cap (`7.29 GiB` PyTorch / `7.92 GiB` `nvidia-smi` + `~3.26 GiB` host CPU RAM offload, `9.0 tok/s`).
+- **Perturbation Analysis & Knapsack Allocation (§2–§3, Appendix A):** Single-layer perturbation bounds comparing attention argmax routing against linearized MLP associative noise (Theorem 1, Lemma 1), plus an efficiency-sorted greedy Multiple-Choice Knapsack allocator with a bounded optimality gap (Proposition 1).
+- **Cross-Family Survival & BPE Tokenization Pitfall (§4.1–§4.2, Table 1, Fig. 1):** Uniform quantization degrades factual cloze recall faster than in-context lookup (`1.20x–5.30x` backbone half-life ratios across `Pythia-70M/160M` and `GPT-2`, exact Student-$t$ 95% CIs); we also document a whitespace-digit BPE tokenization bug that collapses standard first-token numeric probes to chance on `SmolLM2` and `Qwen2.5`.
+- **Matched-Budget 4-bit/3-bit & Physical 8 GiB RTX 4060 7B Serving (§4.3–§4.4, Tables 2–3, Fig. 2):** Unclipped `Priced-Quanta` improves retrieval cloze on `Pythia-160M` (`+5.5 pp`, `-1.50 nats`) and `SmolLM2-360M` (`+1.0 pp` retrieval, `+8.0 pp` closed-book). On `Qwen2.5-3B-Instruct`, per-group MSE clipping recovers `94.0%` retrieval cloze across 5 seeds while trading off closed-book recall (`62.4% -> 20.2%`, explicitly disclosing the clipping confound). On an `8.00 GiB` RTX 4060 GPU, 4-bit/2-bit AWQ-calibrated `Priced-Quanta` compresses `Qwen2.5-7B-Instruct` (`14.19 GiB` FP16) into `3.84 GiB` weights (`4.34 GiB` VRAM) and reaches `88.0%` retrieval cloze using 48 disjoint WikiText-2 sequences.
+- **30B Anatomy, Sparse-Outlier Calibration & Live 8 GiB Triton Serving (§5, Tables 4–7, Figs. 3–4):** Full 52-layer spectral profiling of `meta-models/Muse-Glimmer-30B` (`29.78B` params, `55.46 GiB` BF16), a `6.08 GiB` (`1.75 bpp`) ternary knapsack blueprint, `-47.0%` calibration output relative $L_2$ error reduction across eight 30B projections via kurtosis-weighted sparse FP16 outliers and output-optimal scale refinement (transparently noting a transpose bug in `src/lean/compress/priced_quanta_v2.py:341` that disabled off-diagonal Cholesky error propagation), and live 52-layer Split-K fused Triton execution beneath an `8.00 GiB` GPU cap (`7.29 GiB` PyTorch / `7.92 GiB` total GPU + `3.21 GiB` host RAM offload at `9.0 tok/s`).
 
 ---
 
-## Forensic Transparency & Scientific Scope
+## Methodological Transparency & Audit Errata
 
-This repository intentionally **excludes** non-rigorous or confounded hackathon artifacts (specifically synthetic random-weight probes and `M17`'s asymmetric-distractor proxy) and documents every methodological limitation, calibration overlap, tokenizer artifact, and script clamp uncovered during our multi-round independent peer-review audit in [`AUDIT_ERRATA.md`](AUDIT_ERRATA.md).
+All code-level findings, calibration overlaps, tokenizer artifacts, and scope limits uncovered during independent multi-round peer review are documented directly in the manuscript and in [`AUDIT_ERRATA.md`](AUDIT_ERRATA.md).
 
 ---
 
@@ -39,22 +43,22 @@ priced-quanta-research/
 ├── paper/
 │   ├── main.tex                              # Double-blind anonymous TMLR source
 │   ├── main_preprint.tex                     # De-anonymized [preprint] TMLR source
-│   ├── priced_quanta_tmlr_submission.pdf     # 21-page anonymous submission PDF (<=12p main body)
-│   ├── priced_quanta_tmlr_preprint.pdf       # 21-page preprint PDF (<=12p main body)
-│   ├── priced_quanta_tmlr_paper.txt          # Plain-text export of the full paper
-│   ├── references.bib                        # 58 verified BibTeX references
+│   ├── priced_quanta_tmlr_submission.pdf     # 20-page anonymous submission PDF (12p main body)
+│   ├── priced_quanta_tmlr_preprint.pdf       # 20-page preprint PDF
+│   ├── priced_quanta_tmlr_paper.txt          # Plain-text export of the submission paper
+│   ├── references.bib                        # 54 verified BibTeX references
 │   ├── tmlr.sty, tmlr.bst, math_commands.tex # Official TMLR style files (unmodified)
-│   └── figures/                              # 5 vector PDF figures generated from raw JSONs
+│   └── figures/                              # 4 vector PDF figures generated from results/
 ├── results/                                  # Verified raw JSON logs & Colab worker logs
 │   ├── colab_jobs/                           # Sanitized A100 52-layer export & Triton logs
-│   └── archived_diagnostics/                 # Excluded M16 diagnostic + forensic notice
-├── prereg/                                   # Sealed preregistrations (LOCK_v1, M4-M11, M16)
+│   └── archived_diagnostics/                 # Excluded M16 diagnostic + audit notice
+├── prereg/                                   # Historical preregistration logs
 ├── scripts/
-│   ├── generate_tmlr_figures.py              # Regenerates all 5 vector PDFs from results/
+│   ├── generate_tmlr_figures.py              # Regenerates all 4 vector PDFs from results/
 │   └── verify_paper_numbers.py               # Automated audit asserting paper numbers vs JSONs
 ├── src/lean/                                 # Core compression, anatomy, theory & runtime code
-├── experiments/                              # Verified benchmark & calibration scripts
-├── AUDIT_ERRATA.md                           # Full forensic audit log & errata
+├── experiments/                              # Benchmark & calibration scripts
+├── AUDIT_ERRATA.md                           # Full code-audit log & errata
 ├── CITATION.cff
 ├── LICENSE
 └── requirements.txt
@@ -70,7 +74,7 @@ pip install -r requirements.txt
 python3 scripts/verify_paper_numbers.py
 ```
 
-### 2. Regenerate All 5 Vector PDF Figures Directly From Raw Data
+### 2. Regenerate All 4 Vector PDF Figures Directly From Raw Data
 ```bash
 python3 scripts/generate_tmlr_figures.py
 ```
@@ -89,7 +93,7 @@ tectonic main_preprint.tex  # De-anonymized preprint PDF
 
 ```bibtex
 @misc{singh2026pricedquanta,
-  title  = {Priced-Quanta: Decoupling Algorithmic Routing from Associative Memory for Sub-4-Bit and 8 GiB Edge Language Model Serving},
+  title  = {Priced-Quanta: Protecting Attention Routing and Compressing MLP Memory for 8 GiB Language Model Serving},
   author = {Mehardeep Singh and Gurarpit Singh},
   year   = {2026},
   url    = {https://github.com/Mehardeep-Singh-GG/priced-quanta-research}

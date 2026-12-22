@@ -1,15 +1,17 @@
 cff-version: 1.2.0
-title: "Priced-Quanta: Decoupling Algorithmic Routing from Associative Memory for Sub-4-Bit and 8 GiB Edge Language Model Serving"
+title: "Priced-Quanta: Protecting Attention Routing and Compressing MLP Memory for 8 GiB Language Model Serving"
 message: "If you reference this paper, raw experimental data, or code, please cite the authors below."
 type: software
 authors:
   - given-names: Mehardeep
     family-names: Singh
+    affiliation: "Sri Chaitanya Educational Institutions, India"
     alias: Mehardeep-Singh-GG
   - given-names: Gurarpit
     family-names: Singh
+    affiliation: "Vivekananda Institute of Professional Studies (VIPS), Guru Gobind Singh Indraprastha University, New Delhi, India"
     alias: gurarpitzz
 repository-code: "https://github.com/Mehardeep-Singh-GG/priced-quanta-research"
-version: "1.0.0"
-date-released: "2026-11-25"
+version: "2.0.0"
+date-released: "2026-12-22"
 license: MIT
